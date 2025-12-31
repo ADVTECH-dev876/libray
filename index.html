@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Library Management App</title>
+
+<style>
+:root {
+  --primary:#2563eb;
+  --bg:#f3f4f6;
+  --card:#ffffff;
+}
+
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+}
+
+header {
+  background: var(--primary);
+  color:#fff;
+  padding:1rem;
+  text-align:center;
+}
+
+main {
+  padding:1rem;
+  max-width:1200px;
+  margin:auto;
+}
+
+section {
+  margin-bottom:1.5rem;
+}
+
+input, button {
+  padding:0.6rem;
+  font-size:0.9rem;
+}
+
+button {
+  cursor:pointer;
+  border:none;
+  background: var(--primary);
+  color:#fff;
+  border-radius:4px;
+}
+
+button.delete {
+  background:#dc2626;
+}
+
+.search-bar input {
+  width:100%;
+  max-width:400px;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap:0.5rem;
+}
+
+.book-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+  gap:1rem;
+}
+
+.card {
+  background: var(--card);
+  padding:1rem;
+  border-radius:6px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.1);
+  display:flex;
+  flex-direction:column;
+  gap:0.4rem;
+}
+
+.card h3 {
+  margin:0;
+  font-size:1.1rem;
+}
+
+.status {
+  font-weight:bold;
+}
+
+footer {
+  text-align:center;
+  font-size:0.8rem;
+  color:#555;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📚 Library Management</h1>
+</header>
+
+<main>
+
+<!-- Search -->
+<section class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search by title or author...">
+</section>
+
+<!-- Add Book -->
+<section>
+  <h2>Add New Book</h2>
+  <form id="bookForm">
+    <div class="form-grid">
+      <input required placeholder="Title" id="title">
+      <input required placeholder="Author" id="author">
+      <input required placeholder="ISBN" id="isbn">
+      <input required type="number" placeholder="Year" id="year">
+      <select id="status">
+        <option value="Available">Available</option>
+        <option value="Checked Out">Checked Out</option>
+      </select>
+    </div>
+    <br>
+    <button type="submit">Add Book</button>
+  </form>
+</section>
+
+<!-- Book List -->
+<section>
+  <h2>Book Collection</h2>
+  <div class="book-grid" id="bookGrid"></div>
+</section>
+
+</main>
+
+<footer>
+  Library App — Vanilla JS Demo
+</footer>
+
+<script>
+const STORAGE_KEY = "library_books";
+
+const defaultBooks = [
+  {title:"The Alchemist",author:"Paulo Coelho",isbn:"9780061122415",year:1988,status:"Available"},
+  {title:"Atomic Habits",author:"James Clear",isbn:"9780735211292",year:2018,status:"Available"},
+  {title:"Clean Code",author:"Robert C. Martin",isbn:"9780132350884",year:2008,status:"Checked Out"},
+  {title:"1984",author:"George Orwell",isbn:"9780451524935",year:1949,status:"Available"},
+  {title:"Deep Work",author:"Cal Newport",isbn:"9781455586691",year:2016,status:"Available"}
+];
+
+let books = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultBooks;
+saveBooks();
+
+const bookGrid = document.getElementById("bookGrid");
+const searchInput = document.getElementById("searchInput");
+const form = document.getElementById("bookForm");
+
+function saveBooks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+}
+
+function renderBooks(filter="") {
+  bookGrid.innerHTML = "";
+  const filtered = books.filter(b =>
+    b.title.toLowerCase().includes(filter) ||
+    b.author.toLowerCase().includes(filter)
+  );
+
+  filtered.forEach((book,index)=>{
+    const card = document.createElement("div");
+    card.className="card";
+    card.innerHTML = `
+      <h3>${book.title}</h3>
+      <p><strong>Author:</strong> ${book.author}</p>
+      <p><strong>ISBN:</strong> ${book.isbn}</p>
+      <p><strong>Year:</strong> ${book.year}</p>
+      <p class="status">${book.status}</p>
+      <button class="delete">Delete</button>
+    `;
+    card.querySelector("button").onclick = ()=>{
+      books.splice(index,1);
+      saveBooks();
+      renderBooks(searchInput.value.toLowerCase());
+    };
+    bookGrid.appendChild(card);
+  });
+}
+
+form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const newBook = {
+    title:title.value.trim(),
+    author:author.value.trim(),
+    isbn:isbn.value.trim(),
+    year:year.value,
+    status:status.value
+  };
+  books.push(newBook);
+  saveBooks();
+  form.reset();
+  renderBooks();
+});
+
+searchInput.addEventListener("input",e=>{
+  renderBooks(e.target.value.toLowerCase());
+});
+
+renderBooks();
+</script>
+
+</body>
+</html>
